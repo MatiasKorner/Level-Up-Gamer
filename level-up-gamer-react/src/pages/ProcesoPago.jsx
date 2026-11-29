@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import LevelUp from "../services/tienda.js";
+import { crearBoleta } from "../api/boletasApi.js";
 import "../css/estilos.css";
 import "../css/compras.css";
 
@@ -171,57 +172,58 @@ export default function ProcesoPago() {
     setPaso(3);
   }
 
-  // ---- Paso 3: confirmar y crear el pedido ----
-  function confirmarPedido() {
+  // ---- Paso 3: confirmar y crear el pedido en el backend ----
+  async function confirmarPedido() {
     if (confirmando.current) return; // evita crear dos pedidos con doble clic
     confirmando.current = true;
 
-    const [diasDesde, diasHasta] = opcionEnvio.dias;
-    const hoy = new Date();
-    const desde = new Date(hoy);
-    desde.setDate(desde.getDate() + diasDesde);
-    const hasta = new Date(hoy);
-    hasta.setDate(hasta.getDate() + diasHasta);
+    try {
+      // Solo enviamos productoId y cantidad. El backend calcula precios y total.
+      const boleta = await crearBoleta(
+        items.map((i) => ({ productoId: Number(i.id), cantidad: i.cantidad })),
+      );
 
-    const entregaEstimada =
-      diasDesde === diasHasta
-        ? "Hoy mismo"
-        : `${desde.getDate()} – ${hasta.getDate()} de ${MESES[hasta.getMonth()]}`;
+      const [diasDesde, diasHasta] = opcionEnvio.dias;
+      const hoy = new Date();
+      const desde = new Date(hoy);
+      desde.setDate(desde.getDate() + diasDesde);
+      const hasta = new Date(hoy);
+      hasta.setDate(hasta.getDate() + diasHasta);
 
-    // Fecha local (toISOString usa UTC y de noche daría el día siguiente)
-    const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+      const entregaEstimada =
+        diasDesde === diasHasta
+          ? "Hoy mismo"
+          : `${desde.getDate()} – ${hasta.getDate()} de ${MESES[hasta.getMonth()]}`;
 
-    const pedido = {
-      id: LevelUp.Pedidos.generarId(),
-      fecha,
-      items: items.reduce((acc, i) => acc + i.cantidad, 0),
-      productos: items,
-      estado: "en_camino",
-      total: totalConEnvio,
-      pago: metodoPago,
-      entregaEstimada,
-      puntosGanados: Math.round(totalConEnvio / 80),
-      envio: {
-        nombre: envio.nombre.trim(),
-        direccion: `${envio.direccion.trim()}, ${envio.ciudad.trim()}, ${envio.region}`,
-      },
-    };
+      // El pedido usa los datos que devolvió el backend (id, codigo, fecha, total...)
+      const pedido = {
+        ...boleta,
+        pago: metodoPago,
+        entregaEstimada,
+        puntosGanados: Math.round(boleta.total / 80),
+        envio: {
+          nombre: envio.nombre.trim(),
+          direccion: `${envio.direccion.trim()}, ${envio.ciudad.trim()}, ${envio.region}`,
+        },
+      };
 
-    LevelUp.Pedidos.crear(pedido);
-    LevelUp.guardarPedidoEnCurso(pedido);
+      LevelUp.guardarPedidoEnCurso(pedido);
 
-    // Solo se suman puntos si hay una sesión iniciada
-    if (localStorage.getItem("lug_user")) {
-      const usuarioActual = LevelUp.Usuario.obtener();
-      LevelUp.Usuario.actualizar({
-        puntos: usuarioActual.puntos + pedido.puntosGanados,
-        pedidosRealizados: usuarioActual.pedidosRealizados + 1,
-      });
+      // Puntos: siguen siendo locales (el backend no los maneja)
+      if (localStorage.getItem("lug_user")) {
+        const usuarioActual = LevelUp.Usuario.obtener();
+        LevelUp.Usuario.actualizar({
+          puntos: usuarioActual.puntos + pedido.puntosGanados,
+          pedidosRealizados: usuarioActual.pedidosRealizados + 1,
+        });
+      }
+
+      LevelUp.Carrito.vaciar();
+      navigate("/confirmacion");
+    } catch (error) {
+      confirmando.current = false; // permite reintentar
+      alert(error.response?.data?.mensaje ?? "No se pudo crear el pedido");
     }
-
-    LevelUp.Carrito.vaciar();
-
-    navigate("/confirmacion");
   }
 
   return (

@@ -1,15 +1,16 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useBodyClass from "../hooks/useBodyClass.js";
+import { login } from "../api/authApi.js";
+import { cerrarSesion } from "../api/sesion.js";
+
+const MSG_SERVIDOR = "No se pudo conectar con el servidor. Intenta más tarde";
+
 import "../css/estilos.css";
 import "../css/login.css";
 
 const DOMINIOS_PERMITIDOS = ["@duoc.cl", "@profesor.duoc.cl", "@gmail.com"];
-
-const USUARIOS_ADMIN = [
-  { correo: "admin@levelup.cl", contraseña: "admin123", rol: "Administrador" },
-  { correo: "vendedor@levelup.cl", contraseña: "vende123", rol: "Vendedor" },
-];
 
 const MSG_CORREO = "Ingresa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com";
 const MSG_CORREO_ADMIN = "Ingresa un correo administrativo @levelup.cl";
@@ -25,14 +26,6 @@ function validarContraseña(contraseña) {
   return contraseña.length >= 4 && contraseña.length <= 10;
 }
 
-function leerUsuarioRegistrado() {
-  try {
-    return JSON.parse(localStorage.getItem("lug_usuario_registrado"));
-  } catch {
-    return null;
-  }
-}
-
 export default function Login() {
   useBodyClass("login-page");
   const navigate = useNavigate();
@@ -40,6 +33,7 @@ export default function Login() {
   useEffect(() => {
     const tituloAnterior = document.title;
     document.title = "Level-Up Gamer - Inicio de Sesión";
+
     return () => {
       document.title = tituloAnterior;
     };
@@ -66,6 +60,7 @@ export default function Login() {
     const valor = evento.target.value;
     setCorreo(valor);
     const limpio = valor.trim();
+
     setErrorCorreo(
       limpio.includes("@") && !validarCorreo(limpio) ? MSG_CORREO : ""
     );
@@ -74,6 +69,7 @@ export default function Login() {
   function cambiarContrasena(evento) {
     const valor = evento.target.value;
     setContrasena(valor);
+
     setErrorContrasena(
       valor !== "" && !validarContraseña(valor) ? MSG_CONTRASENA : ""
     );
@@ -83,6 +79,7 @@ export default function Login() {
     const valor = evento.target.value;
     setCorreoAdmin(valor);
     const limpio = valor.trim();
+
     setErrorCorreoAdmin(
       limpio.includes("@") && !limpio.endsWith("@levelup.cl")
         ? MSG_CORREO_ADMIN
@@ -93,6 +90,7 @@ export default function Login() {
   function cambiarContrasenaAdmin(evento) {
     const valor = evento.target.value;
     setContrasenaAdmin(valor);
+
     setErrorContrasenaAdmin(
       valor !== "" && !validarContraseña(valor) ? MSG_CONTRASENA : ""
     );
@@ -100,7 +98,7 @@ export default function Login() {
 
   // ----- Envío del formulario de cliente -----
 
-  function iniciarSesion(evento) {
+  async function iniciarSesion(evento) {
     evento.preventDefault();
 
     const correoLimpio = correo.trim();
@@ -119,37 +117,27 @@ export default function Login() {
     }
     setErrorContrasena("");
 
-    const usuarioRegistrado = leerUsuarioRegistrado();
+    try {
+      const usuario = await login(correoLimpio, contrasenaLimpia);
 
-    if (
-      !usuarioRegistrado ||
-      usuarioRegistrado.correo !== correoLimpio ||
-      usuarioRegistrado.contraseña !== contrasenaLimpia
-    ) {
-      setErrorContrasena(MSG_CREDENCIALES);
-      return;
+      // Un administrador no debe entrar por el acceso de cliente
+      if (usuario.rol !== "CLIENTE") {
+        cerrarSesion();
+        setErrorContrasena("Utiliza el acceso administrativo");
+        return;
+      }
+
+      navigate("/");
+    } catch (err) {
+      setErrorContrasena(
+        err.response?.status === 401 ? MSG_CREDENCIALES : MSG_SERVIDOR
+      );
     }
-
-    const usuarioSesion = {
-      nombre: usuarioRegistrado.nombre,
-      correo: usuarioRegistrado.correo,
-      telefono: usuarioRegistrado.telefono,
-      nivel: usuarioRegistrado.nivel,
-      puntos: usuarioRegistrado.puntos,
-      puntosSiguienteNivel: usuarioRegistrado.puntosSiguienteNivel,
-      pedidosRealizados: usuarioRegistrado.pedidosRealizados,
-    };
-
-    localStorage.setItem("lug_correo", correoLimpio);
-    localStorage.setItem("lug_user", JSON.stringify(usuarioSesion));
-    window.dispatchEvent(new Event("lug-sesion-actualizada"));
-
-    navigate("/");
   }
 
   // ----- Envío del formulario de administración -----
 
-  function iniciarSesionAdmin(evento) {
+  async function iniciarSesionAdmin(evento) {
     evento.preventDefault();
 
     const correoLimpio = correoAdmin.trim();
@@ -168,31 +156,29 @@ export default function Login() {
     }
     setErrorContrasenaAdmin("");
 
-    const usuarioEncontrado = USUARIOS_ADMIN.find(
-      (usuario) =>
-        usuario.correo === correoLimpio &&
-        usuario.contraseña === contrasenaLimpia
-    );
+    try {
+      const usuario = await login(correoLimpio, contrasenaLimpia);
 
-    if (!usuarioEncontrado) {
-      setErrorContrasenaAdmin(MSG_CREDENCIALES);
-      return;
+      // Un cliente no debe entrar por la puerta administrativa
+      if (usuario.rol === "CLIENTE") {
+        cerrarSesion();
+        setErrorContrasenaAdmin(
+          "Esta cuenta no tiene acceso administrativo"
+        );
+        return;
+      }
+
+      navigate("/admin");
+    } catch (err) {
+      setErrorContrasenaAdmin(
+        err.response?.status === 401 ? MSG_CREDENCIALES : MSG_SERVIDOR
+      );
     }
-
-    localStorage.setItem("lug_correo", usuarioEncontrado.correo);
-    localStorage.setItem("lug_rol", usuarioEncontrado.rol);
-
-    alert("Bienvenido " + usuarioEncontrado.rol);
-    navigate("/admin");
-
-    // Más adelante aquí validaremos el rol y el acceso administrativo.
   }
 
   // Entrar a la tienda sin iniciar sesión
   function entrarComoInvitado() {
-    localStorage.removeItem("lug_user");
-    localStorage.removeItem("lug_correo");
-    localStorage.removeItem("lug_rol");
+    cerrarSesion();
   }
 
   return (
@@ -464,7 +450,10 @@ export default function Login() {
                 {errorContrasenaAdmin}
               </small>
 
-              <button type="submit" className="btn boton-ingresar w-100 fw-bold">
+              <button
+                type="submit"
+                className="btn boton-ingresar w-100 fw-bold"
+              >
                 INGRESAR AL SISTEMA
               </button>
             </form>

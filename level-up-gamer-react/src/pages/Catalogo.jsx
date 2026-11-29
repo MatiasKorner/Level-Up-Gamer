@@ -1,6 +1,7 @@
+
 import { useEffect, useRef, useState } from "react";
 import TarjetaProducto from "../components/TarjetaProducto.jsx";
-import { obtenerProductos } from "../data/productos.js";
+import { listarProductos } from "../api/productosApi.js";
 
 import "../css/base.css";
 import "../css/componentes.css";
@@ -24,8 +25,16 @@ const categoriasAdicionales = [
 ];
 
 export default function Catalogo() {
-  // Los productos vienen del archivo de datos (se leen una sola vez)
-  const [productos] = useState(() => obtenerProductos());
+  // Los productos vienen del backend
+  const [productos, setProductos] = useState([]);
+
+  // Carga los productos al iniciar el catálogo
+  useEffect(() => {
+    listarProductos()
+      .then(setProductos)
+      .catch(() => setProductos([]));
+  }, []);
+
   const [categoriaActual, setCategoriaActual] = useState("todos");
   const [textoBusqueda, setTextoBusqueda] = useState("");
   const [criterioOrden, setCriterioOrden] = useState("");

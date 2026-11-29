@@ -8,13 +8,9 @@ import "../css/compras.css";
 // 1) pedido que se quiere ver (desde "Rastrear"), 2) pedido recién pagado,
 // 3) el pedido más reciente del historial
 function obtenerPedido() {
-  const idAVer = LevelUp.leerPedidoAVer();
-  return (
-    (idAVer && LevelUp.Pedidos.obtenerPorId(idAVer)) ||
-    LevelUp.leerPedidoEnCurso() ||
-    LevelUp.Pedidos.obtenerTodos()[0]
-  );
+  return LevelUp.leerPedidoEnCurso(); // ya no hay fallback a pedidos locales
 }
+// y en la fila N° de Pedido:  <span id="dato-id">{pedido.codigo}</span>
 
 export default function ConfirmacionPedido() {
   // Solo se LEE aquí; el borrado va en el efecto (ver más abajo)

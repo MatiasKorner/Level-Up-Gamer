@@ -1,17 +1,30 @@
+
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+
+import {
+  obtenerRol,
+  cerrarSesion as cerrarSesionAPI,
+} from "../api/sesion.js";
+
+import {
+  listarProductos,
+  listarCategorias,
+  crearProducto,
+  actualizarProducto,
+  eliminarProducto,
+} from "../api/productosApi.js";
+
+import { listarBoletas } from "../api/boletasApi.js";
+import { listarUsuarios } from "../api/usuariosApi.js";
+
 import "../css/base.css";
 import "../css/admin.css";
 
-const PRODUCTOS_INICIALES = [
-  { id: "Mando", nombre: "Mando DualSense PS5", precio: 64990, categoria: "Consolas" },
-  { id: "Auris", nombre: "Audífonos HyperX Cloud II", precio: 89990, categoria: "PC" },
-  { id: "Teclado", nombre: "Teclado Redragon Kumara", precio: 32990, categoria: "PC" },
-  { id: "Mouse", nombre: "Mouse Logitech G305", precio: 29990, categoria: "PC" },
-  { id: "Gta", nombre: "Grand Theft Auto VI (PS5)", precio: 69990, categoria: "Consolas" },
-  { id: "EA-FC", nombre: "EA Sports FC 26", precio: 54990, categoria: "Consolas" },
-  { id: "Mousepad", nombre: "Mousepad Monster Games USB RGB Negro", precio: 9990, categoria: "PC" },
-];
+const ROL_TEXTO = {
+  ADMINISTRADOR: "Administrador",
+  VENDEDOR: "Vendedor",
+};
 
 const SECCIONES = [
   { id: "inicio", etiqueta: "🏠 Inicio", soloAdmin: false },
@@ -20,124 +33,177 @@ const SECCIONES = [
   { id: "usuarios", etiqueta: "👥 Usuarios", soloAdmin: true },
 ];
 
-function leerJSON(clave) {
-  try {
-    return JSON.parse(localStorage.getItem(clave));
-  } catch {
-    return null;
-  }
-}
-
 export default function MenuAdmin() {
   const navigate = useNavigate();
-  const rol = localStorage.getItem("lug_rol");
+
+  // Obtener el rol desde la sesión del backend
+  const rol = ROL_TEXTO[obtenerRol()];
+  const esAdmin = rol === "Administrador";
+  const esVendedor = rol === "Vendedor";
 
   const [seccionActiva, setSeccionActiva] = useState("inicio");
-  const [productos, setProductos] = useState(PRODUCTOS_INICIALES);
 
+  const [productos, setProductos] = useState([]);
+  const [pedidos, setPedidos] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+
+  const [error, setError] = useState("");
+
+  // Título de la página
   useEffect(() => {
     const tituloAnterior = document.title;
+
     document.title = "Administración | Level-Up Gamer";
+
     return () => {
       document.title = tituloAnterior;
     };
   }, []);
 
-  // Sin rol: al login
+  // Cargar información desde el backend
+  useEffect(() => {
+    if (!rol) return;
+
+    listarProductos()
+      .then(setProductos)
+      .catch(() => setError("No se pudieron cargar los productos"));
+
+    listarBoletas()
+      .then(setPedidos)
+      .catch(() => setError("No se pudieron cargar los pedidos"));
+
+    // El vendedor no necesita consultar usuarios ni categorías
+    if (esAdmin) {
+      listarUsuarios()
+        .then(setUsuarios)
+        .catch(() => setError("No se pudieron cargar los usuarios"));
+
+      listarCategorias()
+        .then(setCategorias)
+        .catch(() => {});
+    }
+  }, [rol, esAdmin]);
+
+  // Sin rol válido: volver al login
   if (!rol) return <Navigate to="/login" replace />;
 
-  const esAdmin = rol === "Administrador";
-  const esVendedor = rol === "Vendedor";
-
-  // Pedidos y usuarios se leen de localStorage
-  const pedidos = leerJSON("lug_orders") || [];
-  const usuarioRegistrado = leerJSON("lug_usuario_registrado");
+  const msg = (e, porDefecto) =>
+    e.response?.data?.mensaje ?? porDefecto;
 
   function estiloSeccion(id) {
-    return { display: seccionActiva === id ? "block" : "none" };
+    return {
+      display: seccionActiva === id ? "block" : "none",
+    };
   }
 
-  function cerrarSesion() {
-    localStorage.removeItem("lug_correo");
-    localStorage.removeItem("lug_rol");
-    navigate("/login");
+  // Eliminar producto
+  async function eliminar(id) {
+    if (!confirm("¿Eliminar este producto?")) return;
+
+    try {
+      await eliminarProducto(id);
+
+      setProductos((prev) =>
+        prev.filter((p) => p.id !== id)
+      );
+    } catch (e) {
+      alert(msg(e, "No se pudo eliminar"));
+    }
   }
 
-  function eliminarProducto(id) {
-    setProductos((anteriores) => anteriores.filter((p) => p.id !== id));
-  }
+  // Editar producto
+  async function editar(id) {
+    const p = productos.find((x) => x.id === id);
 
-  function editarProducto(id) {
-    const producto = productos.find((p) => p.id === id);
-    if (!producto) return;
+    if (!p) return;
 
-    const nuevoNombre = prompt("Nombre del producto:", producto.nombre);
-    if (nuevoNombre === null) return;
+    const nombre = prompt("Nombre:", p.nombre);
 
-    const nuevaCategoria = prompt("Categoría:", producto.categoria);
-    if (nuevaCategoria === null) return;
+    if (nombre === null) return;
 
-    const nuevoPrecio = prompt("Precio:", producto.precio);
-    if (nuevoPrecio === null) return;
+    const precio = Number(prompt("Precio:", p.precio));
+    const stock = Number(prompt("Stock:", p.stock));
 
-    const precio = Number(nuevoPrecio);
-    if (Number.isNaN(precio) || precio < 0) {
-      alert("Ingresa un precio válido.");
+    if (
+      !Number.isInteger(precio) ||
+      precio <= 0 ||
+      !Number.isInteger(stock) ||
+      stock < 0
+    ) {
+      alert("Precio o stock inválido");
       return;
     }
 
-    setProductos((anteriores) =>
-      anteriores.map((p) =>
-        p.id === id
-          ? {
-              ...p,
-              nombre: nuevoNombre.trim(),
-              categoria: nuevaCategoria.trim(),
-              precio,
-            }
-          : p
-      )
-    );
+    try {
+      const act = await actualizarProducto(id, {
+        nombre: nombre.trim(),
+        descripcion: p.descripcion,
+        precio,
+        stock,
+        imagen: p.imagen,
+        categoriaId: p.categoriaId,
+      });
+
+      setProductos((prev) =>
+        prev.map((x) => (x.id === id ? act : x))
+      );
+    } catch (e) {
+      alert(msg(e, "No se pudo actualizar"));
+    }
   }
 
-  function agregarProducto() {
-    const id = prompt("ID del producto:");
-    if (!id) return;
-
+  // Agregar producto
+  async function agregar() {
     const nombre = prompt("Nombre del producto:");
+
     if (!nombre) return;
 
-    const categoria = prompt("Categoría:");
-    if (!categoria) return;
+    const lista = categorias
+      .map((c) => `${c.id}=${c.nombre}`)
+      .join(", ");
 
-    const textoPrecio = prompt("Precio:");
-    if (!textoPrecio) return;
+    const categoriaId = Number(
+      prompt(`ID de categoría (${lista}):`)
+    );
 
-    const precio = Number(textoPrecio);
-    if (Number.isNaN(precio) || precio < 0) {
-      alert("Ingresa un precio válido.");
-      return;
-    }
+    const precio = Number(prompt("Precio:"));
+    const stock = Number(prompt("Stock:"));
 
-    if (productos.some((p) => p.id === id.trim())) {
-      alert("Ya existe un producto con ese ID.");
-      return;
-    }
+    const imagen =
+      prompt("Archivo de imagen (ej: mouse.webp):") ?? "";
 
-    setProductos((anteriores) => [
-      ...anteriores,
-      {
-        id: id.trim(),
+    try {
+      const nuevo = await crearProducto({
         nombre: nombre.trim(),
-        categoria: categoria.trim(),
+        descripcion: nombre.trim(),
         precio,
-      },
-    ]);
+        stock,
+        imagen,
+        categoriaId,
+      });
+
+      setProductos((prev) => [...prev, nuevo]);
+    } catch (e) {
+      alert(msg(e, "No se pudo crear"));
+    }
+  }
+
+  // Cerrar sesión
+  function cerrarSesion() {
+    cerrarSesionAPI();
+    navigate("/login");
   }
 
   return (
     // Contenedor en columna: .admin-layout usa flex: 1 para ocupar el alto restante
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: "100vh",
+      }}
+    >
       <header className="admin-header">
         <Link to="/" className="admin-logo">
           LEVEL-<span>UP</span>
@@ -145,7 +211,11 @@ export default function MenuAdmin() {
 
         <div className="admin-usuario">
           <span id="admin-rol">{rol}</span>
-          <button id="btn-cerrar-sesion" onClick={cerrarSesion}>
+
+          <button
+            id="btn-cerrar-sesion"
+            onClick={cerrarSesion}
+          >
             Cerrar sesión
           </button>
         </div>
@@ -157,7 +227,9 @@ export default function MenuAdmin() {
           <h2>Administración</h2>
 
           <nav className="admin-menu">
-            {SECCIONES.filter((s) => !(s.soloAdmin && esVendedor)).map((s) => (
+            {SECCIONES.filter(
+              (s) => !(s.soloAdmin && esVendedor)
+            ).map((s) => (
               <button
                 key={s.id}
                 className={`admin-menu-btn ${
@@ -173,15 +245,25 @@ export default function MenuAdmin() {
 
         {/* Contenido principal */}
         <main className="admin-contenido">
+          {error && (
+            <p className="mensaje-error">
+              {error}
+            </p>
+          )}
+
+          {/* Inicio */}
           <section
             id="seccion-inicio"
             className="admin-seccion"
             style={estiloSeccion("inicio")}
           >
             <h1>Panel de administración</h1>
-            <p>Bienvenido al sistema administrativo de Level-Up Gamer.</p>
+            <p>
+              Bienvenido al sistema administrativo de Level-Up Gamer.
+            </p>
           </section>
 
+          {/* Productos */}
           <section
             id="seccion-productos"
             className="admin-seccion"
@@ -189,11 +271,11 @@ export default function MenuAdmin() {
           >
             <h1>Productos</h1>
 
-            {!esVendedor && (
+            {esAdmin && (
               <button
                 id="btn-agregar-producto"
                 className="btn-editar solo-admin"
-                onClick={agregarProducto}
+                onClick={agregar}
               >
                 Agregar producto
               </button>
@@ -207,7 +289,11 @@ export default function MenuAdmin() {
                     <th>Producto</th>
                     <th>Categoría</th>
                     <th>Precio</th>
-                    {esAdmin && <th id="columna-acciones">Acciones</th>}
+                    {esAdmin && (
+                      <th id="columna-acciones">
+                        Acciones
+                      </th>
+                    )}
                   </tr>
                 </thead>
 
@@ -216,20 +302,28 @@ export default function MenuAdmin() {
                     <tr key={producto.id}>
                       <td>{producto.id}</td>
                       <td>{producto.nombre}</td>
-                      <td>{producto.categoria}</td>
-                      <td>${producto.precio.toLocaleString("es-CL")}</td>
+                      <td>
+                        {producto.categoria?.nombre ??
+                          producto.categoria ??
+                          producto.categoriaNombre ??
+                          "Sin categoría"}
+                      </td>
+                      <td>
+                        ${Number(producto.precio).toLocaleString("es-CL")}
+                      </td>
+
                       {esAdmin && (
                         <td>
                           <button
                             className="btn-editar"
-                            onClick={() => editarProducto(producto.id)}
+                            onClick={() => editar(producto.id)}
                           >
                             Editar
                           </button>
 
                           <button
                             className="btn-eliminar"
-                            onClick={() => eliminarProducto(producto.id)}
+                            onClick={() => eliminar(producto.id)}
                           >
                             Eliminar
                           </button>
@@ -242,6 +336,7 @@ export default function MenuAdmin() {
             </div>
           </section>
 
+          {/* Pedidos */}
           <section
             id="seccion-pedidos"
             className="admin-seccion"
@@ -264,10 +359,12 @@ export default function MenuAdmin() {
                 <tbody id="tabla-pedidos">
                   {pedidos.map((pedido) => (
                     <tr key={pedido.id}>
-                      <td>{pedido.id}</td>
+                      <td>{pedido.codigo ?? pedido.id}</td>
                       <td>{pedido.fecha}</td>
                       <td>{pedido.items}</td>
-                      <td>${Number(pedido.total).toLocaleString("es-CL")}</td>
+                      <td>
+                        ${Number(pedido.total).toLocaleString("es-CL")}
+                      </td>
                       <td>{pedido.estado}</td>
                     </tr>
                   ))}
@@ -276,6 +373,7 @@ export default function MenuAdmin() {
             </div>
           </section>
 
+          {/* Usuarios */}
           {!esVendedor && (
             <section
               id="seccion-usuarios"
@@ -295,15 +393,19 @@ export default function MenuAdmin() {
                   </thead>
 
                   <tbody id="tabla-usuarios">
-                    {usuarioRegistrado ? (
-                      <tr>
-                        <td>{usuarioRegistrado.nombre}</td>
-                        <td>{usuarioRegistrado.correo}</td>
-                        <td>Cliente</td>
-                      </tr>
+                    {usuarios.length > 0 ? (
+                      usuarios.map((usuario) => (
+                        <tr key={usuario.id}>
+                          <td>{usuario.nombre}</td>
+                          <td>{usuario.correo}</td>
+                          <td>{usuario.rol}</td>
+                        </tr>
+                      ))
                     ) : (
                       <tr>
-                        <td colSpan={3}>No hay usuarios registrados.</td>
+                        <td colSpan={3}>
+                          No hay usuarios registrados.
+                        </td>
                       </tr>
                     )}
                   </tbody>

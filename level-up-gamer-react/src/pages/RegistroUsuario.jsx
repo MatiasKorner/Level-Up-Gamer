@@ -1,6 +1,9 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import { registrar } from "../api/authApi.js";
+
 
 import "../css/auth.css";
 import "../css/base.css";
@@ -28,13 +31,14 @@ export default function RegistroUsuario() {
 
   function manejarCambio(evento) {
     const { name, value, type, checked } = evento.target;
+
     setDatos((anterior) => ({
       ...anterior,
       [name]: type === "checkbox" ? checked : value,
     }));
   }
 
-  function validarRegistro(evento) {
+  async function validarRegistro(evento) {
     evento.preventDefault();
 
     const nombre = datos.nombre.trim();
@@ -71,22 +75,21 @@ export default function RegistroUsuario() {
       return;
     }
 
-    const usuarioRegistrado = {
-      nombre: nombre,
-      correo: email,
-      contraseña: pass1,
-      telefono: "",
-      nivel: 1,
-      puntos: 0,
-      puntosSiguienteNivel: 1000,
-      pedidosRealizados: 0,
-      codigoReferido: codigoReferido,
-    };
-
-    localStorage.setItem(
-      "lug_usuario_registrado",
-      JSON.stringify(usuarioRegistrado)
-    );
+    // Registro mediante el backend
+    try {
+      await registrar({
+        nombre,
+        correo: email,
+        contrasena: pass1,
+      });
+    } catch (err) {
+      // 400 = correo ya registrado o datos inválidos (el backend manda el mensaje)
+      alert(
+        err.response?.data?.mensaje ??
+        "No se pudo completar el registro"
+      );
+      return;
+    }
 
     // Alerta personalizada
     Swal.fire({
@@ -117,7 +120,9 @@ export default function RegistroUsuario() {
           <h1 className="titulo-autenticacion">
             LEVEL-<span>UP</span>
           </h1>
+
           <p className="subtitulo-autenticacion">CREAR TU CUENTA</p>
+
           <div className="linea-decorativa"></div>
 
           <form onSubmit={validarRegistro}>
@@ -181,6 +186,7 @@ export default function RegistroUsuario() {
                 checked={datos.terminos}
                 onChange={manejarCambio}
               />
+
               <label htmlFor="terminos" className="texto-casilla">
                 Confirmo que tengo <strong>18 años o más</strong> y acepto los{" "}
                 <a href="#">Términos de Servicio</a> para acceder a contenido y
@@ -190,16 +196,18 @@ export default function RegistroUsuario() {
 
             <div className="banner-beneficio-duoc">
               <span className="icono-duoc">🎓</span>
+
               <div className="texto-duoc">
                 <strong>BENEFICIO ESTUDIANTES DUOC UC</strong>
                 <br />
-                Obtén <strong>20% DE DESCUENTO</strong> en tu primera compra con
-                tu credencial estudiantil vigente.
+                Obtén <strong>20% DE DESCUENTO</strong> en tu primera compra
+                con tu credencial estudiantil vigente.
               </div>
             </div>
 
             <div className="campo-form">
               <label htmlFor="codigo-referido">Código de referido</label>
+
               <input
                 type="text"
                 id="codigo-referido"

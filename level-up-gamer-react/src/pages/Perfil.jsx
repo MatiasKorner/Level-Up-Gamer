@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import LevelUp from "../services/tienda.js";
+import { cerrarSesion as cerrarSesionAPI } from "../api/sesion.js";
 import "../css/estilos.css";
 import "../css/cuenta.css";
 import "../css/inicio.css";
@@ -132,13 +133,11 @@ export default function Perfil() {
   }
 
   function cerrarSesion() {
-    if (confirm("¿Cerrar sesión?")) {
-      localStorage.removeItem("lug_correo");
-      localStorage.removeItem("lug_rol");
-      localStorage.removeItem("lug_user");
-      window.location.href = "/login";
-    }
+  if (confirm("¿Cerrar sesión?")) {
+    cerrarSesionAPI();            // borra tokens, usuario y claves antiguas
+    window.location.href = "/login";
   }
+}
 
   return (
     <>
