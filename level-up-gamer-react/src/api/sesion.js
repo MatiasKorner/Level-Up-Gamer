@@ -30,14 +30,24 @@ function sincronizarClavesAntiguas(usuario) {
   if (usuario.rol === "CLIENTE") {
     localStorage.removeItem("lug_rol");
     const previo = leerJSON("lug_user") ?? {};
-    // Puntos y nivel no existen en el backend: se conservan los valores locales
-    localStorage.setItem("lug_user", JSON.stringify({
-      nivel: 1, puntos: 0, puntosSiguienteNivel: 1000, pedidosRealizados: 0,
-      ...previo,
-      nombre: usuario.nombre,
-      correo: usuario.correo,
-      telefono: usuario.telefono ?? "",
-    }));
+
+    // Puntos y nivel
+    localStorage.setItem(
+      "lug_user",
+      JSON.stringify({
+        pedidosRealizados: 0,
+        ...previo,
+        nombre: usuario.nombre,
+        correo: usuario.correo,
+        telefono: usuario.telefono ?? "",
+
+        // Estos 4 vienen del backend 
+        puntos: usuario.puntos ?? 0,
+        puntosAcumulados: usuario.puntosAcumulados ?? 0,
+        nivel: usuario.nivel ?? 1,
+        puntosSiguienteNivel: usuario.puntosSiguienteNivel ?? 1000,
+      }),
+    );
   } else {
     // Admin y vendedor no usan "lug_user" (así el Header no los trata como clientes)
     localStorage.removeItem("lug_user");
@@ -46,8 +56,17 @@ function sincronizarClavesAntiguas(usuario) {
 }
 
 export function cerrarSesion() {
-  [K_ACCESS, K_REFRESH, K_SESION, "lug_user", "lug_correo", "lug_rol"]
-    .forEach((k) => localStorage.removeItem(k));
+  [K_ACCESS, K_REFRESH, K_SESION, "lug_user", "lug_correo", "lug_rol", "lug_cart", "lug_promo"].forEach(
+    (k) => localStorage.removeItem(k),
+  );
+  sessionStorage.removeItem("lug_checkout");
+  window.dispatchEvent(new Event("lug-sesion-actualizada"));
+}
+
+// refresca al usuario sin tocar los tokens
+export function actualizarUsuarioSesion(usuario) {
+  localStorage.setItem(K_SESION, JSON.stringify(usuario));
+  sincronizarClavesAntiguas(usuario);
   window.dispatchEvent(new Event("lug-sesion-actualizada"));
 }
 

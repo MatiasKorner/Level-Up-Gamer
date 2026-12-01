@@ -12,6 +12,7 @@ export function adaptarBoleta(b) {
     total: b.total,
     items: b.detalles.reduce((s, d) => s + d.cantidad, 0),
     clienteNombre: b.usuarioNombre,
+    puntosGanados: b.puntosGanados,
     productos: b.detalles.map((d) => ({
       id: d.productoId, nombre: d.productoNombre,
       precio: d.precioUnitario, cantidad: d.cantidad,

@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import { listarBeneficios, canjearBeneficio } from "../api/beneficiosApi.js";
+import { verificarSesion } from "../api/authApi.js";
 import LevelUp from "../services/tienda.js";
 import "../css/estilos.css";
 import "../css/cuenta.css";
-
-const RECOMPENSAS = [
-  { nombre: "Cupón 10% de descuento", costo: 500 },
-  { nombre: "$10.000 CLP en crédito", costo: 2500 },
-  { nombre: "Envío gratis — 3 usos", costo: 1000 },
-];
 
 const LOGROS = [
   { icono: "🎯", titulo: "Francotirador", bloqueado: false },
@@ -27,36 +23,66 @@ export default function SistemaPuntos() {
     localStorage.getItem("lug_user") ? LevelUp.Usuario.obtener() : null,
   );
 
+  const [beneficios, setBeneficios] = useState([]);
+  const [canjeando, setCanjeando] = useState(false);
+
+  // Título de la página
   useEffect(() => {
     const tituloAnterior = document.title;
     document.title = "Level-Up Gamer - Puntos LevelUp";
+
     return () => {
       document.title = tituloAnterior;
     };
   }, []);
 
-  // Sin sesión iniciada: al login
+  // Cargar beneficios y actualizar los datos del usuario
+  useEffect(() => {
+    if (!localStorage.getItem("lug_user")) return;
+
+    listarBeneficios()
+      .then(setBeneficios)
+      .catch(() => LevelUp.toast("No se pudieron cargar los beneficios"));
+
+    verificarSesion()
+      .then(() => setUsuario(LevelUp.Usuario.obtener()))
+      .catch(() => {});
+  }, []);
+
+  // Sin sesión iniciada: redirigir al login
   if (!usuario) return <Navigate to="/login" replace />;
+
+  const base = (usuario.nivel - 1) * 1000;
 
   const porcentaje = Math.min(
     100,
-    Math.round((usuario.puntos / usuario.puntosSiguienteNivel) * 100),
+    Math.round(
+      ((usuario.puntosAcumulados - base) /
+        (usuario.puntosSiguienteNivel - base)) *
+        100,
+    ),
   );
 
-  function canjear(recompensa) {
-    // Se relee el usuario para no depender de un estado desactualizado
-    const actual = LevelUp.Usuario.obtener();
+  // Canjear beneficio mediante el backend
+  async function canjear(beneficio) {
+    if (canjeando) return;
 
-    if (actual.puntos < recompensa.costo) {
-      LevelUp.toast("No tienes puntos suficientes para este canje.");
-      return;
+    setCanjeando(true);
+
+    try {
+      await canjearBeneficio(beneficio.id);
+      await verificarSesion();
+
+      setUsuario(LevelUp.Usuario.obtener());
+
+      LevelUp.toast(`Canjeaste: ${beneficio.nombre}`);
+    } catch (e) {
+      LevelUp.toast(
+        e.response?.data?.mensaje ?? "No se pudo realizar el canje",
+      );
+    } finally {
+      setCanjeando(false);
     }
-
-    const actualizado = LevelUp.Usuario.actualizar({
-      puntos: actual.puntos - recompensa.costo,
-    });
-    LevelUp.toast(`Canjeaste: ${recompensa.nombre}`);
-    setUsuario(actualizado);
   }
 
   return (
@@ -65,21 +91,26 @@ export default function SistemaPuntos() {
         <Link to="/perfil" className="back-arrow" aria-label="Volver">
           ←
         </Link>
+
         <h1 className="page-title">Puntos LevelUp</h1>
+
         <span style={{ width: "1.3rem" }}></span>
       </header>
 
       <main className="container px-3 pb-5">
         <div className="puntos-card">
           <p className="etiqueta">Tu saldo</p>
+
           <p className="valor" id="puntos-valor">
             {formatear(usuario.puntos)}
           </p>
+
           <p className="sub">Puntos LevelUp</p>
 
           <p className="nivel-progreso" id="nivel-progreso-texto">
             Nivel {usuario.nivel} → Nivel {usuario.nivel + 1}
           </p>
+
           <div className="barra-progreso">
             <div
               className="barra-progreso-fill"
@@ -87,8 +118,10 @@ export default function SistemaPuntos() {
               style={{ width: `${porcentaje}%` }}
             ></div>
           </div>
+
           <div className="rango">
             <span id="rango-actual">{formatear(usuario.puntos)} pts</span>
+
             <span id="rango-siguiente">
               {formatear(usuario.puntosSiguienteNivel)} pts
             </span>
@@ -96,6 +129,7 @@ export default function SistemaPuntos() {
         </div>
 
         <p className="logros-titulo">Logros</p>
+
         <div className="logros-grid">
           {LOGROS.map((logro, indice) => (
             <div
@@ -110,19 +144,21 @@ export default function SistemaPuntos() {
 
         <p className="logros-titulo">Canjear recompensas</p>
 
-        {RECOMPENSAS.map((recompensa) => (
-          <div className="reward-card" key={recompensa.nombre}>
+        {beneficios.map((beneficio) => (
+          <div className="reward-card" key={beneficio.id}>
             <div>
-              <p className="titulo">{recompensa.nombre}</p>
-              <p className="costo">{formatear(recompensa.costo)} pts</p>
+              <p className="titulo">{beneficio.nombre}</p>
+
+              <p className="costo">{formatear(beneficio.costo)} pts</p>
             </div>
+
             <button
               type="button"
               className="reward-btn"
-              disabled={usuario.puntos < recompensa.costo}
-              onClick={() => canjear(recompensa)}
+              disabled={canjeando || usuario.puntos < beneficio.costo}
+              onClick={() => canjear(beneficio)}
             >
-              Canjear
+              {canjeando ? "Canjeando..." : "Canjear"}
             </button>
           </div>
         ))}

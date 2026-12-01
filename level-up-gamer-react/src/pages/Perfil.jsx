@@ -2,21 +2,46 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import LevelUp from "../services/tienda.js";
 import { cerrarSesion as cerrarSesionAPI } from "../api/sesion.js";
+import { verificarSesion } from "../api/authApi.js";
 import "../css/estilos.css";
 import "../css/cuenta.css";
 import "../css/inicio.css";
 
 const CAMPOS = [
-  { name: "nombre", id: "editar-nombre", label: "Nombre de usuario", type: "text" },
-  { name: "correo", id: "editar-correo", label: "Correo electrónico", type: "email" },
-  { name: "telefono", id: "editar-telefono", label: "Teléfono", type: "tel", placeholder: "+56 9 xxxx xxxx" },
+  {
+    name: "nombre",
+    id: "editar-nombre",
+    label: "Nombre de usuario",
+    type: "text",
+  },
+  {
+    name: "correo",
+    id: "editar-correo",
+    label: "Correo electrónico",
+    type: "email",
+  },
+  {
+    name: "telefono",
+    id: "editar-telefono",
+    label: "Teléfono",
+    type: "tel",
+    placeholder: "+56 9 xxxx xxxx",
+  },
 ];
 
 const OPCIONES_PROXIMAMENTE = [
   { icono: "💳", titulo: "Métodos de Pago", detalle: "2 tarjetas guardadas" },
-  { icono: "📍", titulo: "Mis Direcciones", detalle: "Santiago, Región Metropolitana" },
+  {
+    icono: "📍",
+    titulo: "Mis Direcciones",
+    detalle: "Santiago, Región Metropolitana",
+  },
   { icono: "🔔", titulo: "Notificaciones", detalle: "Push y correo activados" },
-  { icono: "🛡", titulo: "Seguridad", detalle: "Verificación en 2 pasos activada" },
+  {
+    icono: "🛡",
+    titulo: "Seguridad",
+    detalle: "Verificación en 2 pasos activada",
+  },
 ];
 
 // Mismas reglas y mensajes que el perfil.js original (usa LevelUp.Validar)
@@ -26,7 +51,10 @@ function validarCampos(valores) {
   const reglas = {
     nombre: [
       { test: Validar.requerido, mensaje: "Ingresa tu nombre de usuario." },
-      { test: Validar.minLargo(3), mensaje: "Debe tener al menos 3 caracteres." },
+      {
+        test: Validar.minLargo(3),
+        mensaje: "Debe tener al menos 3 caracteres.",
+      },
     ],
     correo: [
       { test: Validar.requerido, mensaje: "Ingresa tu correo." },
@@ -34,7 +62,10 @@ function validarCampos(valores) {
     ],
     telefono: [
       { test: Validar.requerido, mensaje: "Ingresa tu teléfono." },
-      { test: Validar.telefonoCL, mensaje: "Formato esperado: +56 9 xxxx xxxx." },
+      {
+        test: Validar.telefonoCL,
+        mensaje: "Formato esperado: +56 9 xxxx xxxx.",
+      },
     ],
   };
 
@@ -50,7 +81,7 @@ export default function Perfil() {
   // Como el original: sin sesión, no se llama a Usuario.obtener()
   // (esa función crea un usuario de ejemplo si no hay ninguno)
   const [usuario, setUsuario] = useState(() =>
-    localStorage.getItem("lug_user") ? LevelUp.Usuario.obtener() : null
+    localStorage.getItem("lug_user") ? LevelUp.Usuario.obtener() : null,
   );
   const [formulario, setFormulario] = useState(() => ({
     nombre: usuario?.nombre ?? "",
@@ -69,6 +100,12 @@ export default function Perfil() {
       document.body.style.removeProperty("overflow");
       document.body.style.removeProperty("padding-right");
     };
+  }, []);
+
+  useEffect(() => {
+    verificarSesion()
+      .then(() => setUsuario(LevelUp.Usuario.obtener()))
+      .catch(() => {});
   }, []);
 
   // Sin sesión iniciada: al login
@@ -111,12 +148,12 @@ export default function Perfil() {
     // Mantiene sincronizado el usuario registrado (lo lee el login)
     try {
       const registrado = JSON.parse(
-        localStorage.getItem("lug_usuario_registrado")
+        localStorage.getItem("lug_usuario_registrado"),
       );
       if (registrado) {
         localStorage.setItem(
           "lug_usuario_registrado",
-          JSON.stringify({ ...registrado, ...datos })
+          JSON.stringify({ ...registrado, ...datos }),
         );
       }
     } catch {
@@ -133,11 +170,11 @@ export default function Perfil() {
   }
 
   function cerrarSesion() {
-  if (confirm("¿Cerrar sesión?")) {
-    cerrarSesionAPI();            // borra tokens, usuario y claves antiguas
-    window.location.href = "/login";
+    if (confirm("¿Cerrar sesión?")) {
+      cerrarSesionAPI(); // borra tokens, usuario y claves antiguas
+      window.location.href = "/login";
+    }
   }
-}
 
   return (
     <>
@@ -280,13 +317,15 @@ export default function Perfil() {
                       id={campo.id}
                       name={campo.name}
                       className={`form-control bg-dark text-white border-secondary ${claseCampo(
-                        campo.name
+                        campo.name,
                       )}`}
                       placeholder={campo.placeholder}
                       value={formulario[campo.name]}
                       onChange={manejarCambio}
                     />
-                    <div className="invalid-feedback">{errores[campo.name]}</div>
+                    <div className="invalid-feedback">
+                      {errores[campo.name]}
+                    </div>
                   </div>
                 ))}
               </div>

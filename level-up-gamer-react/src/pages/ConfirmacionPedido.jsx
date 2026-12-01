@@ -5,10 +5,8 @@ import "../css/estilos.css";
 import "../css/compras.css";
 
 // Mismo orden de prioridad que el confirmacion.js original:
-// 1) pedido que se quiere ver (desde "Rastrear"), 2) pedido recién pagado,
-// 3) el pedido más reciente del historial
 function obtenerPedido() {
-  return LevelUp.leerPedidoEnCurso(); // ya no hay fallback a pedidos locales
+  return LevelUp.leerPedidoEnCurso();
 }
 // y en la fila N° de Pedido:  <span id="dato-id">{pedido.codigo}</span>
 
@@ -19,9 +17,7 @@ export default function ConfirmacionPedido() {
   useEffect(() => {
     const tituloAnterior = document.title;
     document.title = "Level-Up Gamer - Pedido Confirmado";
-
-    // El original lo borraba justo después de leerlo
-    sessionStorage.removeItem("lug_ver_pedido");
+    
 
     return () => {
       document.title = tituloAnterior;
@@ -36,9 +32,9 @@ export default function ConfirmacionPedido() {
     { day: "2-digit", month: "long", year: "numeric" },
   );
 
-  const puntosGanados = (
-    pedido.puntosGanados || Math.round(pedido.total / 80)
-  ).toLocaleString("es-CL");
+ const puntosGanados = (
+  pedido.puntosGanados ?? 0
+).toLocaleString("es-CL");
 
   return (
     <div className="app-shell">

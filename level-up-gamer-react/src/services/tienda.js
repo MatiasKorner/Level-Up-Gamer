@@ -9,7 +9,6 @@ export const LevelUp = (() => {
   const KEYS = {
     CART: "lug_cart",
     PROMO: "lug_promo",
-    ORDERS: "lug_orders",
     USER: "lug_user",
   };
 
@@ -63,34 +62,6 @@ export const LevelUp = (() => {
     { id: "audifonos-pro-x1", nombre: "Audífonos Pro X1", variante: "Universal", precio: 89990, cantidad: 1, img: "img/producto-3.jpg" },
   ];
 
-  const PEDIDOS_SEMILLA = [
-    {
-      id: "LUG-08654", fecha: "2026-08-15", items: 1, estado: "entregado", total: 49990,
-      productos: [{ id: "phantom-strike", nombre: "Phantom Strike", variante: "PS5 Digital", precio: 49990, cantidad: 1, img: "img/producto-1.jpg" }],
-    },
-    {
-      id: "LUG-08583", fecha: "2026-08-02", items: 2, estado: "entregado", total: 129990,
-      productos: [
-        { id: "grid-runner-x", nombre: "Grid Runner X", variante: "PC / Steam", precio: 39990, cantidad: 1, img: "img/producto-2.jpg" },
-        { id: "audifonos-pro-x1", nombre: "Audífonos Pro X1", variante: "Universal", precio: 89990, cantidad: 1, img: "img/producto-3.jpg" },
-      ],
-    },
-    {
-      id: "LUG-08401", fecha: "2026-07-18", items: 1, estado: "cancelado", total: 89990,
-      productos: [{ id: "audifonos-pro-x1", nombre: "Audífonos Pro X1", variante: "Universal", precio: 89990, cantidad: 1, img: "img/producto-3.jpg" }],
-    },
-    {
-      id: "LUG-08320", fecha: "2026-07-05", items: 4, estado: "entregado", total: 199980,
-      productos: [
-        { id: "phantom-strike", nombre: "Phantom Strike", variante: "PS5 Digital", precio: 49990, cantidad: 2, img: "img/producto-1.jpg" },
-        { id: "grid-runner-x", nombre: "Grid Runner X", variante: "PC / Steam", precio: 39990, cantidad: 2, img: "img/producto-2.jpg" },
-      ],
-    },
-    {
-      id: "LUG-08108", fecha: "2026-06-12", items: 1, estado: "entregado", total: 44990,
-      productos: [{ id: "grid-runner-x", nombre: "Grid Runner X", variante: "PC / Steam", precio: 39990, cantidad: 1, img: "img/producto-2.jpg" }],
-    },
-  ];
 
   const USER_SEMILLA = {
     nombre: "PlayerOne_CL",
@@ -209,12 +180,6 @@ export const LevelUp = (() => {
     const raw = sessionStorage.getItem("lug_checkout");
     return raw ? JSON.parse(raw) : null;
   }
-  function marcarPedidoAVer(id) {
-    sessionStorage.setItem("lug_ver_pedido", id);
-  }
-  function leerPedidoAVer() {
-    return sessionStorage.getItem("lug_ver_pedido");
-  }
 
   /* ---------- Validación de formularios ---------- */
 
@@ -267,13 +232,10 @@ export const LevelUp = (() => {
     formatCLP,
     toast,
     Carrito,
-    Pedidos,
     Usuario,
     Validar,
     guardarPedidoEnCurso,
     leerPedidoEnCurso,
-    marcarPedidoAVer,
-    leerPedidoAVer,
   };
 })();
 

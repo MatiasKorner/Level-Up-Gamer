@@ -1,14 +1,36 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import LevelUp from "../services/tienda.js";
+import { verificarSesion } from "../api/authApi.js";
 import { crearBoleta } from "../api/boletasApi.js";
 import "../css/estilos.css";
 import "../css/compras.css";
 
 const OPCIONES_ENVIO = [
-  { valor: "estandar", titulo: "Estándar (3-5 días hábiles)", detalle: "Sin costo adicional", precio: 0, etiqueta: "Gratis", dias: [3, 5] },
-  { valor: "express", titulo: "Express (1-2 días hábiles)", detalle: "Llega más rápido", precio: 4990, etiqueta: "$4.990", dias: [1, 2] },
-  { valor: "mismo-dia", titulo: "Mismo día (solo RM)", detalle: "Pedidos antes de las 14:00", precio: 9990, etiqueta: "$9.990", dias: [0, 0] },
+  {
+    valor: "estandar",
+    titulo: "Estándar (3-5 días hábiles)",
+    detalle: "Sin costo adicional",
+    precio: 0,
+    etiqueta: "Gratis",
+    dias: [3, 5],
+  },
+  {
+    valor: "express",
+    titulo: "Express (1-2 días hábiles)",
+    detalle: "Llega más rápido",
+    precio: 4990,
+    etiqueta: "$4.990",
+    dias: [1, 2],
+  },
+  {
+    valor: "mismo-dia",
+    titulo: "Mismo día (solo RM)",
+    detalle: "Pedidos antes de las 14:00",
+    precio: 9990,
+    etiqueta: "$9.990",
+    dias: [0, 0],
+  },
 ];
 
 const OPCIONES_PAGO = [
@@ -30,8 +52,18 @@ const REGIONES = [
 const PASOS = ["Envío", "Pago", "Confirmar"];
 
 const MESES = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
-  "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
 ];
 
 const ID_CAMPO = {
@@ -47,13 +79,18 @@ function validarEnvio(valores) {
   const { Validar } = LevelUp;
 
   const reglas = {
-    nombre: [{ test: Validar.requerido, mensaje: "Ingresa tu nombre completo." }],
+    nombre: [
+      { test: Validar.requerido, mensaje: "Ingresa tu nombre completo." },
+    ],
     direccion: [{ test: Validar.requerido, mensaje: "Ingresa tu dirección." }],
     ciudad: [{ test: Validar.requerido, mensaje: "Ingresa tu ciudad." }],
     region: [{ test: Validar.requerido, mensaje: "Selecciona una región." }],
     telefono: [
       { test: Validar.requerido, mensaje: "Ingresa tu teléfono." },
-      { test: Validar.telefonoCL, mensaje: "Formato esperado: +56 9 xxxx xxxx." },
+      {
+        test: Validar.telefonoCL,
+        mensaje: "Formato esperado: +56 9 xxxx xxxx.",
+      },
     ],
   };
 
@@ -67,9 +104,12 @@ function validarEnvio(valores) {
 
 // Devuelve el mensaje del primer error, o null si la tarjeta es válida
 function validarTarjeta({ titular, numero, vencimiento, cvv }) {
-  if (titular.trim().length < 3) return "Ingresa un nombre válido para el titular.";
-  if (!/^\d{16}$/.test(numero.replace(/\s/g, ""))) return "El número de tarjeta debe tener 16 dígitos.";
-  if (!/^\d{2}\/\d{2}$/.test(vencimiento.trim())) return "El vencimiento debe tener formato MM/AA.";
+  if (titular.trim().length < 3)
+    return "Ingresa un nombre válido para el titular.";
+  if (!/^\d{16}$/.test(numero.replace(/\s/g, "")))
+    return "El número de tarjeta debe tener 16 dígitos.";
+  if (!/^\d{2}\/\d{2}$/.test(vencimiento.trim()))
+    return "El vencimiento debe tener formato MM/AA.";
   if (!/^\d{3}$/.test(cvv.trim())) return "El CVV debe tener 3 dígitos.";
   return null;
 }
@@ -200,23 +240,17 @@ export default function ProcesoPago() {
         ...boleta,
         pago: metodoPago,
         entregaEstimada,
-        puntosGanados: Math.round(boleta.total / 80),
+        puntosGanados: boleta.puntosGanados,
         envio: {
-          nombre: envio.nombre.trim(),
-          direccion: `${envio.direccion.trim()}, ${envio.ciudad.trim()}, ${envio.region}`,
+          ...envio,
+          metodo: metodoEnvio,
         },
       };
 
       LevelUp.guardarPedidoEnCurso(pedido);
 
-      // Puntos: siguen siendo locales (el backend no los maneja)
-      if (localStorage.getItem("lug_user")) {
-        const usuarioActual = LevelUp.Usuario.obtener();
-        LevelUp.Usuario.actualizar({
-          puntos: usuarioActual.puntos + pedido.puntosGanados,
-          pedidosRealizados: usuarioActual.pedidosRealizados + 1,
-        });
-      }
+      // Puntos, ahora si estan en el backend y no en local
+      verificarSesion().catch(() => {}); // trae el saldo de puntos actualizado
 
       LevelUp.Carrito.vaciar();
       navigate("/confirmacion");
