@@ -1,72 +1,43 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import TarjetaProducto from "../components/TarjetaProducto.jsx";
+import { listarProductos, listarCategorias } from "../api/productosApi.js";
 
 import "../css/base.css";
 import "../css/componentes.css";
 import "../css/inicio.css";
 import "../css/pie.css";
 
-const productos = [
-  {
-    id: "mando",
-    nombre: "Mando Inalámbrico DualSense PS5",
-    precio: 64990,
-    imagen: "mando.jpg",
-    alt: "Mando Inalámbrico DualSense PS5",
-    categorias: "consolas tendencias",
-  },
-  {
-    id: "teclado",
-    nombre: "Redragon Kumara K552 RGB",
-    precio: 32990,
-    imagen: "teclado.webp",
-    alt: "Redragon Kumara K552 RGB",
-    categorias: "pc tendencias",
-  },
-  {
-    id: "mouse",
-    nombre: "Mouse Logitech G305",
-    precio: 29990,
-    imagen: "mouse.webp",
-    alt: "Mouse Logitech G305",
-    categorias: "pc tendencias",
-  },
-  {
-    id: "auris",
-    nombre: "Audífonos Gamer HyperX Cloud II Wireless",
-    precio: 89990,
-    imagen: "auris.webp",
-    alt: "Audífonos Gamer HyperX Cloud II Wireless",
-    categorias: "tendencias pc",
-  },
-  {
-    id: "gta",
-    nombre: "Grand Theft Auto VI (PS5)",
-    precio: 69990,
-    imagen: "gta.webp",
-    alt: "Grand Theft Auto VI",
-    categorias: "consolas tendencias",
-  },
-];
-
-const categorias = [
-  { valor: "tendencias", texto: "Tendencias" },
-  { valor: "consolas", texto: "Consolas" },
-  { valor: "pc", texto: "PC" },
-];
-
-function formatearPrecio(precio) {
-  return `$${precio.toLocaleString("es-CL")} CLP`;
-}
+// Mismo formato de slug que usa productosApi.js
+// ("Computadores Gamers" -> "computadores-gamers")
+const aSlug = (nombre) => nombre.toLowerCase().replace(/\s+/g, "-");
 
 export default function Inicio() {
-  const [categoriaActual, setCategoriaActual] = useState("tendencias");
+  const [productos, setProductos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [categoriaActual, setCategoriaActual] = useState("todos");
+  const [error, setError] = useState("");
 
-  // Filtra los productos según la categoría seleccionada.
-  const productosFiltrados = productos.filter((producto) => {
-    const categoriasProducto = producto.categorias.split(/\s+/);
-    return categoriasProducto.includes(categoriaActual);
-  });
+  // Productos y categorías vienen del backend (igual que el catálogo)
+  useEffect(() => {
+    listarProductos()
+      .then(setProductos)
+      .catch(() => setError("No se pudieron cargar los productos"));
+
+    listarCategorias()
+      .then(setCategorias)
+      .catch(() => {});
+  }, []);
+
+  // "Destacados" = los primeros 8; al elegir una categoría se filtra por ella
+  const productosFiltrados =
+    categoriaActual === "todos"
+      ? productos.slice(0, 8)
+      : productos.filter((p) => p.categorias === categoriaActual);
+
+  const botones = [
+    { valor: "todos", texto: "Destacados" },
+    ...categorias.map((c) => ({ valor: aSlug(c.nombre), texto: c.nombre })),
+  ];
 
   return (
     <main className="contenedor-principal">
@@ -86,7 +57,7 @@ export default function Inicio() {
       </div>
 
       <div className="filtros-categoria">
-        {categorias.map((categoria) => (
+        {botones.map((categoria) => (
           <button
             key={categoria.valor}
             type="button"
@@ -103,33 +74,11 @@ export default function Inicio() {
 
       <h2 className="titulo-seccion">Artículos Destacados</h2>
 
+      {error && <p className="mensaje-error">{error}</p>}
+
       <div className="rejilla-productos">
-        {/* PRODUCTOS */}
         {productosFiltrados.map((producto) => (
-          <div
-            className="tarjeta"
-            data-categoria={producto.categorias}
-            key={producto.id}
-          >
-            <img
-              src={`/img/${producto.imagen}`}
-              alt={producto.alt}
-              className="imagen-tarjeta"
-            />
-
-            <div className="titulo-tarjeta">{producto.nombre}</div>
-
-            <div className="precio-tarjeta">
-              {formatearPrecio(producto.precio)}
-            </div>
-
-            <Link
-              to={`/detalle?id=${encodeURIComponent(producto.id)}`}
-              className="boton-azul"
-            >
-              Ver Detalle
-            </Link>
-          </div>
+          <TarjetaProducto key={producto.id} producto={producto} />
         ))}
       </div>
     </main>

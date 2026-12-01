@@ -23,3 +23,6 @@ export const crearProducto = (datos) => api.post("/productos", datos).then((r) =
 export const actualizarProducto = (id, datos) => api.put(`/productos/${id}`, datos).then((r) => adaptar(r.data));
 export const eliminarProducto = (id) => api.delete(`/productos/${id}`);
 export const listarCategorias = () => api.get("/categorias").then((r) => r.data);
+export const crearCategoria = (datos) => api.post("/categorias", datos).then((r) => r.data);
+export const actualizarCategoria = (id, datos) => api.put(`/categorias/${id}`, datos).then((r) => r.data);
+export const eliminarCategoria = (id) => api.delete(`/categorias/${id}`);

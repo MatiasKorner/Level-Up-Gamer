@@ -1,6 +1,6 @@
 import api from "./api.js";
 
-const ESTADO_UI  = { entregada: "entregado", cancelada: "cancelado" };
+const ESTADO_UI = { entregada: "entregado", cancelada: "cancelado" };
 const ESTADO_API = { entregado: "entregada", cancelado: "cancelada" };
 
 export function adaptarBoleta(b) {
@@ -10,6 +10,10 @@ export function adaptarBoleta(b) {
     fecha: b.fecha.slice(0, 10),                 // "2026-11-29"
     estado: ESTADO_UI[b.estado] ?? b.estado,     // pendiente | en_camino | entregado | cancelado
     total: b.total,
+    subtotal: b.subtotal,
+    descuento: b.descuento,
+    envio: b.envio,
+    metodoEnvio: b.metodoEnvio,
     items: b.detalles.reduce((s, d) => s + d.cantidad, 0),
     clienteNombre: b.usuarioNombre,
     puntosGanados: b.puntosGanados,
@@ -20,12 +24,12 @@ export function adaptarBoleta(b) {
   };
 }
 
-export const crearBoleta = (items) =>
-  api.post("/boletas", { items }).then((r) => adaptarBoleta(r.data));
+export const crearBoleta = (items, metodoEnvio) =>
+  api.post("/boletas", { items, metodoEnvio }).then((r) => adaptarBoleta(r.data));
 export const misBoletas = () =>
   api.get("/boletas/mis-boletas").then((r) => r.data.map(adaptarBoleta));
 export const listarBoletas = () =>
   api.get("/boletas").then((r) => r.data.map(adaptarBoleta));
 export const cambiarEstadoBoleta = (id, estado) =>
   api.patch(`/boletas/${id}/estado`, { estado: ESTADO_API[estado] ?? estado })
-     .then((r) => adaptarBoleta(r.data));
+    .then((r) => adaptarBoleta(r.data));

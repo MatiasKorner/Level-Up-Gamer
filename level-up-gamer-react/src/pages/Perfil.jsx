@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import LevelUp from "../services/tienda.js";
-import { cerrarSesion as cerrarSesionAPI } from "../api/sesion.js";
+import {
+  cerrarSesion as cerrarSesionAPI,
+  actualizarUsuarioSesion,
+} from "../api/sesion.js";
 import { verificarSesion } from "../api/authApi.js";
 import "../css/estilos.css";
 import "../css/cuenta.css";
 import "../css/inicio.css";
+import { actualizarMiPerfil } from "../api/usuariosApi.js";
 
 const CAMPOS = [
   {
@@ -15,17 +19,18 @@ const CAMPOS = [
     type: "text",
   },
   {
-    name: "correo",
-    id: "editar-correo",
-    label: "Correo electrónico",
-    type: "email",
-  },
-  {
     name: "telefono",
     id: "editar-telefono",
     label: "Teléfono",
     type: "tel",
     placeholder: "+56 9 xxxx xxxx",
+  },
+  {
+    name: "correo",
+    id: "editar-correo",
+    label: "Correo electrónico",
+    type: "email",
+    soloLectura: true,
   },
 ];
 
@@ -55,10 +60,6 @@ function validarCampos(valores) {
         test: Validar.minLargo(3),
         mensaje: "Debe tener al menos 3 caracteres.",
       },
-    ],
-    correo: [
-      { test: Validar.requerido, mensaje: "Ingresa tu correo." },
-      { test: Validar.email, mensaje: "Correo electrónico no válido." },
     ],
     telefono: [
       { test: Validar.requerido, mensaje: "Ingresa tu teléfono." },
@@ -124,7 +125,7 @@ export default function Perfil() {
     return intentado ? "is-valid" : "";
   }
 
-  function guardarCambios(evento) {
+  async function guardarCambios(evento) {
     evento.preventDefault();
 
     const nuevosErrores = validarCampos(formulario);
@@ -139,34 +140,27 @@ export default function Perfil() {
 
     const datos = {
       nombre: formulario.nombre.trim(),
-      correo: formulario.correo.trim(),
       telefono: formulario.telefono.trim(),
     };
 
-    const actualizado = LevelUp.Usuario.actualizar(datos);
-
-    // Mantiene sincronizado el usuario registrado (lo lee el login)
     try {
-      const registrado = JSON.parse(
-        localStorage.getItem("lug_usuario_registrado"),
+      // El servidor guarda y devuelve el usuario ya actualizado
+      const actualizado = await actualizarMiPerfil(datos);
+      actualizarUsuarioSesion(actualizado); // refresca lug_sesion y lug_user
+
+      cerrarModalRef.current.click();
+      LevelUp.toast("Perfil actualizado correctamente");
+
+      setUsuario(LevelUp.Usuario.obtener());
+      setFormulario({ ...datos, correo: actualizado.correo });
+      setErrores({});
+      setIntentado(false);
+    } catch (err) {
+      LevelUp.toast(
+        err.response?.data?.mensaje ??
+          "No se pudo guardar el perfil. Intenta más tarde",
       );
-      if (registrado) {
-        localStorage.setItem(
-          "lug_usuario_registrado",
-          JSON.stringify({ ...registrado, ...datos }),
-        );
-      }
-    } catch {
-      /* si el JSON está dañado, no se toca */
     }
-
-    cerrarModalRef.current.click();
-    LevelUp.toast("Perfil actualizado correctamente");
-
-    setUsuario(actualizado);
-    setFormulario(datos);
-    setErrores({});
-    setIntentado(false);
   }
 
   function cerrarSesion() {
@@ -316,9 +310,10 @@ export default function Perfil() {
                       type={campo.type}
                       id={campo.id}
                       name={campo.name}
-                      className={`form-control bg-dark text-white border-secondary ${claseCampo(
-                        campo.name,
-                      )}`}
+                      readOnly={campo.soloLectura}
+                      className={`form-control bg-dark text-white border-secondary ${
+                        campo.soloLectura ? "" : claseCampo(campo.name)
+                      }`}
                       placeholder={campo.placeholder}
                       value={formulario[campo.name]}
                       onChange={manejarCambio}

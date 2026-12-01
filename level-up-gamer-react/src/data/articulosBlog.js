@@ -1,7 +1,6 @@
 const articulosBlog = [
   {
     id: "top-rpgs-2026",
-    destacado: true,
     titulo: "Top 10 RPGs del 2026: Los Juegos que Debes Tener en Tu Biblioteca",
     tituloCard: "Top 10 RPGs del 2026: Los Mejores del Año",
     imagen: "featured-article.png",
@@ -218,6 +217,46 @@ const articulosBlog = [
         titulo: "¿Cuál conviene comprar?",
         texto:
           "Un SSD SATA ya ofrece una mejora considerable frente a un HDD, mientras que un SSD NVMe puede proporcionar velocidades superiores si tu equipo es compatible. Para equilibrar el presupuesto, puedes instalar el sistema operativo y tus juegos principales en un SSD y reservar el HDD para archivos grandes.",
+      },
+    ],
+  },
+  {
+    id: "Zelda OOT",
+    destacado: true,
+    titulo: "The Legend of Zelda: Ocarina of Time — Una aventura que marcó una generación",
+    imagen: "ZeldaOOT.png",
+    alt: "The Legend of Zelda Ocarina of Time",
+    categoria: "reseñas",
+    etiquetas: ["Destacado"],
+    autor: "Editor Gamer CL",
+    imagenAutor: "post-editor.jpg",
+    fecha: "24 de octubre, 2026",
+    tiempo: "hace 5h",
+    lectura: "5 min de lectura",
+    introduccion:
+      "Lanzado originalmente en 1998 para Nintendo 64, The Legend of Zelda: Ocarina of Time se convirtió en uno de los videojuegos más influyentes de la historia. Su aventura combina exploración, combates, acertijos y una historia inolvidable que llevó la saga de Zelda al mundo de las tres dimensiones. Años después, sigue siendo una experiencia imprescindible para los amantes de los videojuegos.",
+    cita:
+      "El tiempo puede cambiarlo todo, pero algunas aventuras permanecen para siempre.",
+    secciones: [
+      {
+        titulo: "Una aventura que revolucionó los videojuegos",
+        texto:
+          "Ocarina of Time presentó un mundo tridimensional que permitió explorar Hyrule con una libertad inédita para la época. Su sistema de fijación de objetivos Z-Targeting facilitó los combates y la interacción con los enemigos, convirtiéndose en una mecánica que influiría en numerosos juegos posteriores. Además, su diseño de mazmorras y sus acertijos ofrecían desafíos que premiaban la observación y la creatividad del jugador.",
+      },
+      {
+        titulo: "La historia de Link y el viaje en el tiempo",
+        texto:
+          "La aventura comienza cuando Link, un joven habitante del Bosque Kokiri, recibe la misión de proteger el reino de Hyrule. Su camino lo lleva a enfrentarse a Ganondorf, un poderoso enemigo que busca obtener la Trifuerza. Al utilizar la Espada Maestra, Link viaja siete años hacia el futuro y descubre un reino transformado por la oscuridad. Esta mecánica permite alternar entre su infancia y adultez, desbloqueando nuevas zonas, herramientas y acontecimientos que enriquecen la historia.",
+      },
+      {
+        titulo: "Exploración, mazmorras y la Ocarina del Tiempo",
+        texto:
+          "Uno de los elementos más memorables del juego es la Ocarina del Tiempo, un instrumento que permite interpretar melodías con diferentes efectos dentro del mundo. Canciones como la Canción del Tiempo, la Nana de Zelda y la Canción de Epona son fundamentales para resolver acertijos y avanzar en la aventura. A esto se suman mazmorras como el Templo del Bosque, el Templo del Fuego y el Templo del Agua, cada una con enemigos, mecanismos y desafíos únicos.",
+      },
+      {
+        titulo: "¿Sigue valiendo la pena jugarlo?",
+        texto:
+          "A pesar de los años, Ocarina of Time conserva una gran parte de su encanto gracias a su diseño, banda sonora, personajes y mundo lleno de secretos. Su ritmo puede sentirse diferente al de los juegos modernos y algunos controles muestran las limitaciones de su época, pero su influencia sigue siendo evidente en el género de aventuras. Es una excelente recomendación para quienes desean conocer uno de los títulos que ayudaron a definir los videojuegos en tres dimensiones.",
       },
     ],
   },

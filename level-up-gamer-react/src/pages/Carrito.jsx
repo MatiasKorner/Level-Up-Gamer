@@ -11,9 +11,7 @@ import "../css/inicio.css";
 
 export default function Carrito() {
   // se carga el carrito guardado en localStorage al abrir la página.
-  const [items, setItems] = useState(() =>
-    LevelUp.Carrito.obtenerItems()
-  );
+  const [items, setItems] = useState(() => LevelUp.Carrito.obtenerItems());
 
   // se calculan los totales usando la lógica original de la tienda.
   const totales = LevelUp.Carrito.calcularTotales();
@@ -75,9 +73,7 @@ export default function Carrito() {
           <p className="subtitulo-pagina" id="carrito-subtitulo">
             {cantidadProductos} producto
             {cantidadProductos === 1 ? "" : "s"}
-            {totales.esDuoc
-              ? " · Descuento Duoc 20% aplicado"
-              : ""}
+            {totales.esDuoc ? " · Descuento Duoc 20% aplicado" : ""}
           </p>
 
           {/* Productos del carrito: cada fila es un componente ItemCarrito */}
@@ -119,19 +115,15 @@ export default function Carrito() {
 
                 <div className="summary-row descuento">
                   <span>
-                    {totales.esDuoc
-                      ? "Descuento Duoc (20%)"
-                      : "Descuento"}
+                    {totales.esDuoc ? "Descuento Duoc (20%)" : "Descuento"}
                   </span>
 
-                  <span>
-                    -{LevelUp.formatCLP(totales.descuento)}
-                  </span>
+                  <span>-{LevelUp.formatCLP(totales.descuento)}</span>
                 </div>
 
                 <div className="summary-row envio">
                   <span>Envío</span>
-                  <span>Gratis</span>
+                  <span>Se calcula al pagar</span>
                 </div>
 
                 <div className="summary-row total">

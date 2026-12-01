@@ -6,6 +6,7 @@ import useBodyClass from "../hooks/useBodyClass.js";
 import "../css/blog.css";
 
 const categorias = ["Todo", "Reseñas", "Hardware", "Consejos", "Esports"];
+const VIDEO_ID = "GcAv-ylntj0?si=sZZ_8n5_b9QHk2hQ";
 
 export default function Blog() {
   useBodyClass("blog-page");
@@ -16,7 +17,7 @@ export default function Blog() {
   const articulos = articulosBlog.filter((a) => !a.destacado);
 
   const articulosFiltrados = articulos.filter(
-    (a) => categoriaActual === "Todo" || a.categoria === categoriaActual
+    (a) => categoriaActual === "Todo" || a.categoria === categoriaActual,
   );
 
   // El destacado solo se muestra en "Todo" o en su propia categoría
@@ -108,6 +109,22 @@ export default function Blog() {
               </div>
             ))}
           </div>
+
+          {/* Video embebido */}
+          <section className="mt-5" aria-labelledby="titulo-video">
+            <h2 id="titulo-video" className="blog-title fs-4 mb-3">
+              TRÁILER DESTACADO
+            </h2>
+            <div className="ratio ratio-16x9">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}`}
+                title="Tráiler destacado - Level-Up Gamer"
+                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
+          </section>
         </div>
       </div>
     </main>

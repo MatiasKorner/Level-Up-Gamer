@@ -49,6 +49,26 @@ const REGIONES = [
   "Otra",
 ];
 
+const CIUDADES = [
+  "Santiago",
+  "Quilicura",
+  "Maipú",
+  "Puente Alto",
+  "La Florida",
+  "Las Condes",
+  "Providencia",
+  "Ñuñoa",
+  "Valparaíso",
+  "Viña del Mar",
+  "Concepción",
+  "Temuco",
+  "La Serena",
+  "Antofagasta",
+  "Rancagua",
+  "Talca",
+  "Puerto Montt",
+];
+
 const PASOS = ["Envío", "Pago", "Confirmar"];
 
 const MESES = [
@@ -66,6 +86,7 @@ const MESES = [
   "diciembre",
 ];
 
+// se carga directamente desde los datos del usuario
 const ID_CAMPO = {
   nombre: "envio-nombre",
   direccion: "envio-direccion",
@@ -221,6 +242,7 @@ export default function ProcesoPago() {
       // Solo enviamos productoId y cantidad. El backend calcula precios y total.
       const boleta = await crearBoleta(
         items.map((i) => ({ productoId: Number(i.id), cantidad: i.cantidad })),
+        metodoEnvio,
       );
 
       const [diasDesde, diasHasta] = opcionEnvio.dias;
@@ -308,6 +330,7 @@ export default function ProcesoPago() {
               type="text"
               id="envio-nombre"
               name="nombre"
+              autoComplete="name"
               className={`form-control bg-dark text-white border-secondary ${claseCampo("nombre")}`}
               placeholder="Ej: Juan Pérez"
               value={envio.nombre}
@@ -324,6 +347,7 @@ export default function ProcesoPago() {
               type="text"
               id="envio-direccion"
               name="direccion"
+              autoComplete="street-address"
               className={`form-control bg-dark text-white border-secondary ${claseCampo("direccion")}`}
               placeholder="Calle, número y depto."
               value={envio.direccion}
@@ -333,21 +357,22 @@ export default function ProcesoPago() {
           </div>
 
           <div className="row g-2 mb-3">
-            <div className="col-6 campo-form">
-              <label htmlFor="envio-ciudad" className="form-label">
-                Ciudad
-              </label>
-              <input
-                type="text"
-                id="envio-ciudad"
-                name="ciudad"
-                className={`form-control bg-dark text-white border-secondary ${claseCampo("ciudad")}`}
-                placeholder="Ej: Santiago"
-                value={envio.ciudad}
-                onChange={cambiarEnvio}
-              />
-              <div className="invalid-feedback">{errores.ciudad}</div>
-            </div>
+            <input
+              type="text"
+              id="envio-ciudad"
+              name="ciudad"
+              list="lista-ciudades"
+              autoComplete="address-level2"
+              className={`form-control bg-dark text-white border-secondary ${claseCampo("ciudad")}`}
+              placeholder="Ej: Santiago"
+              value={envio.ciudad}
+              onChange={cambiarEnvio}
+            />
+            <datalist id="lista-ciudades">
+              {CIUDADES.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
 
             <div className="col-6 campo-form">
               <label htmlFor="envio-region" className="form-label">
@@ -381,6 +406,7 @@ export default function ProcesoPago() {
               type="tel"
               id="envio-telefono"
               name="telefono"
+              autoComplete="tel"
               className={`form-control bg-dark text-white border-secondary ${claseCampo("telefono")}`}
               placeholder="+56 9 xxxx xxxx"
               value={envio.telefono}

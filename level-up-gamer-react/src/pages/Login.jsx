@@ -62,7 +62,7 @@ export default function Login() {
     const limpio = valor.trim();
 
     setErrorCorreo(
-      limpio.includes("@") && !validarCorreo(limpio) ? MSG_CORREO : ""
+      limpio.includes("@") && !validarCorreo(limpio) ? MSG_CORREO : "",
     );
   }
 
@@ -71,7 +71,7 @@ export default function Login() {
     setContrasena(valor);
 
     setErrorContrasena(
-      valor !== "" && !validarContraseña(valor) ? MSG_CONTRASENA : ""
+      valor !== "" && !validarContraseña(valor) ? MSG_CONTRASENA : "",
     );
   }
 
@@ -83,7 +83,7 @@ export default function Login() {
     setErrorCorreoAdmin(
       limpio.includes("@") && !limpio.endsWith("@levelup.cl")
         ? MSG_CORREO_ADMIN
-        : ""
+        : "",
     );
   }
 
@@ -92,7 +92,7 @@ export default function Login() {
     setContrasenaAdmin(valor);
 
     setErrorContrasenaAdmin(
-      valor !== "" && !validarContraseña(valor) ? MSG_CONTRASENA : ""
+      valor !== "" && !validarContraseña(valor) ? MSG_CONTRASENA : "",
     );
   }
 
@@ -130,7 +130,7 @@ export default function Login() {
       navigate("/");
     } catch (err) {
       setErrorContrasena(
-        err.response?.status === 401 ? MSG_CREDENCIALES : MSG_SERVIDOR
+        err.response?.status === 401 ? MSG_CREDENCIALES : MSG_SERVIDOR,
       );
     }
   }
@@ -162,16 +162,14 @@ export default function Login() {
       // Un cliente no debe entrar por la puerta administrativa
       if (usuario.rol === "CLIENTE") {
         cerrarSesion();
-        setErrorContrasenaAdmin(
-          "Esta cuenta no tiene acceso administrativo"
-        );
+        setErrorContrasenaAdmin("Esta cuenta no tiene acceso administrativo");
         return;
       }
 
       navigate("/admin");
     } catch (err) {
       setErrorContrasenaAdmin(
-        err.response?.status === 401 ? MSG_CREDENCIALES : MSG_SERVIDOR
+        err.response?.status === 401 ? MSG_CREDENCIALES : MSG_SERVIDOR,
       );
     }
   }
@@ -221,12 +219,16 @@ export default function Login() {
             >
               {/* Campo correo */}
               <div className="input-group mb-3">
+                <label htmlFor="correo" className="visually-hidden">
+                  Correo electrónico
+                </label>
                 <span className="input-group-text bg-dark text-secondary border-secondary">
                   ✉
                 </span>
                 <input
                   type="email"
                   id="correo"
+                  autoComplete="username"
                   className={`form-control bg-dark text-white border-secondary ${
                     errorCorreo ? "is-invalid" : ""
                   }`}
@@ -244,12 +246,16 @@ export default function Login() {
 
               {/* Campo contraseña */}
               <div className="input-group mb-2">
+                <label htmlFor="contraseña" className="visually-hidden">
+                  Contraseña
+                </label>
                 <span className="input-group-text bg-dark text-secondary border-secondary">
                   🔒
                 </span>
                 <input
                   type="password"
                   id="contraseña"
+                  autoComplete="current-password"
                   className={`form-control bg-dark text-white border-secondary ${
                     errorContrasena ? "is-invalid" : ""
                   }`}
@@ -407,12 +413,16 @@ export default function Login() {
 
             <form id="form-admin" onSubmit={iniciarSesionAdmin}>
               <div className="input-group mb-2">
+                <label htmlFor="correo-admin" className="visually-hidden">
+                  Correo administrativo
+                </label>
                 <span className="input-group-text bg-dark text-secondary border-secondary">
                   ✉
                 </span>
                 <input
                   type="email"
                   id="correo-admin"
+                  autoComplete="username"
                   className={`form-control bg-dark text-white border-secondary ${
                     errorCorreoAdmin ? "is-invalid" : ""
                   }`}
@@ -429,12 +439,19 @@ export default function Login() {
               </small>
 
               <div className="input-group mb-3">
+                <label
+                  htmlFor="contraseña-admin"
+                  className="visually-hidden"
+                >
+                  Contraseña
+                </label>
                 <span className="input-group-text bg-dark text-secondary border-secondary">
                   🔒
                 </span>
                 <input
                   type="password"
                   id="contraseña-admin"
+                  autoComplete="current-password"
                   className={`form-control bg-dark text-white border-secondary ${
                     errorContrasenaAdmin ? "is-invalid" : ""
                   }`}

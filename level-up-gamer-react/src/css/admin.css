@@ -216,3 +216,130 @@
   background-color: #ff5c5c;
   color: black;
 }
+
+
+/* ===== MODAL DEL PANEL ADMIN ===== */
+.modal-admin-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1050;
+}
+
+.modal-admin {
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+}
+
+.modal-admin-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.modal-admin-cabecera h2 {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 1.05rem;
+  color: var(--color-verde);
+}
+
+.modal-admin-cerrar {
+  background: transparent;
+  border: none;
+  color: var(--texto-secundario);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.modal-admin-cuerpo {
+  padding: 1.25rem;
+  color: var(--texto-principal);
+}
+
+/* ===== FORMULARIO DENTRO DEL MODAL ===== */
+.campo-admin {
+  margin-bottom: 1rem;
+}
+
+.campo-admin label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--texto-secundario);
+}
+
+.campo-admin input,
+.campo-admin select,
+.campo-admin textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  background: var(--color-campo);
+  color: var(--texto-principal);
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+}
+
+.campo-admin .invalido {
+  border-color: #ff5c5c;
+}
+
+.error-campo {
+  color: #ff5c5c;
+}
+
+.modal-admin-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* ===== DETALLE (SOLO LECTURA) ===== */
+.detalle-lista {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.detalle-lista dt {
+  color: var(--texto-secundario);
+}
+
+.detalle-lista dd {
+  margin: 0;
+}
+
+.detalle-imagen {
+  display: block;
+  max-width: 160px;
+  margin: 0 auto 1rem;
+  border-radius: 8px;
+}
+
+.btn-ver {
+  padding: 0.45rem 0.8rem;
+  margin-right: 0.5rem;
+  background: transparent;
+  color: var(--color-azul);
+  border: 1px solid var(--color-azul);
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-ver:hover {
+  background: var(--color-azul);
+  color: white;
+}

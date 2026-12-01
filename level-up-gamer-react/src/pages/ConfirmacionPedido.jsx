@@ -17,7 +17,6 @@ export default function ConfirmacionPedido() {
   useEffect(() => {
     const tituloAnterior = document.title;
     document.title = "Level-Up Gamer - Pedido Confirmado";
-    
 
     return () => {
       document.title = tituloAnterior;
@@ -32,9 +31,7 @@ export default function ConfirmacionPedido() {
     { day: "2-digit", month: "long", year: "numeric" },
   );
 
- const puntosGanados = (
-  pedido.puntosGanados ?? 0
-).toLocaleString("es-CL");
+  const puntosGanados = (pedido.puntosGanados ?? 0).toLocaleString("es-CL");
 
   return (
     <div className="app-shell">
@@ -57,10 +54,37 @@ export default function ConfirmacionPedido() {
               <span>Fecha</span>
               <span id="dato-fecha">{fecha}</span>
             </div>
+
+            {pedido.subtotal != null && (
+              <>
+                <div className="fila">
+                  <span>Subtotal</span>
+                  <span>{LevelUp.formatCLP(pedido.subtotal)}</span>
+                </div>
+
+                {pedido.descuento > 0 && (
+                  <div className="fila">
+                    <span>Descuento Duoc (20%)</span>
+                    <span>-{LevelUp.formatCLP(pedido.descuento)}</span>
+                  </div>
+                )}
+
+                <div className="fila">
+                  <span>Envío</span>
+                  <span>
+                    {pedido.envio > 0
+                      ? LevelUp.formatCLP(pedido.envio)
+                      : "Gratis"}
+                  </span>
+                </div>
+              </>
+            )}
+
             <div className="fila">
               <span>Total</span>
               <span id="dato-total">{LevelUp.formatCLP(pedido.total)}</span>
             </div>
+
             <div className="fila">
               <span>Entrega</span>
               <span id="dato-entrega">
