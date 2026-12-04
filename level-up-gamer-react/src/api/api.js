@@ -1,6 +1,7 @@
 import axios from "axios";
 import { obtenerAccessToken, obtenerRefreshToken, guardarSesion, cerrarSesion } from "./sesion.js";
 
+//Conexion entre Backend y Frontend. 
 const URL_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8080/api/v1";
 const api = axios.create({ baseURL: URL_BASE });
 
